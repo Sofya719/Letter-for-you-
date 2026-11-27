@@ -170,9 +170,10 @@ function think() {
   document.getElementById("thinkMessage").classList.remove("hidden");
 }
 
-async function sendDate() {
+function sendDate() {
   const dateInput = document.getElementById("date");
   const result = document.getElementById("result");
+
   const date = dateInput.value;
 
   if (!date) {
@@ -180,34 +181,30 @@ async function sendDate() {
     return;
   }
 
-  result.textContent = "Отправляем твою дату... 💌";
+  const formattedDate = new Date(
+    date + "T00:00:00"
+  ).toLocaleDateString("ru-RU", {
+    day: "numeric",
+    month: "long",
+    year: "numeric"
+  });
 
-  try {
-    const response = await fetch(
-      "https://letter-for-you.stefanovasofya2005.workers.dev/",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "text/plain"
-        },
-        body: JSON.stringify({ date: date })
-      }
-    );
+  const message =
+    "💌 Егор выбрал дату свидания!\n\n" +
+    "📅 Дата: " + formattedDate + "\n\n" +
+    "❤️ Жду нашей встречи!";
 
-    const data = await response.json();
+  const siteLink = window.location.href;
 
-    if (!response.ok) {
-      throw new Error(data.error || "Ошибка отправки");
-    }
+  const telegramLink =
+    "https://t.me/share/url?url=" +
+    encodeURIComponent(siteLink) +
+    "&text=" +
+    encodeURIComponent(message);
 
-    result.innerHTML =
-      "Ура! ❤️ Дата выбрана!<br>" +
-      "Теперь осталось дождаться нашей встречи 🌷";
+  result.textContent = "Открываем Telegram... ❤️";
 
-  } catch (error) {
-    result.textContent =
-      "Ошибка: " + error.message + " ❤️";
-  }
+  window.location.href = telegramLink;
 }
 
 </script>
